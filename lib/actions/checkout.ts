@@ -1,7 +1,7 @@
 "use server";
 
 import { randomInt } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import {
@@ -211,6 +211,7 @@ export async function placeOrderAction(
   revalidatePath("/checkout");
   revalidatePath("/account");
   revalidatePath("/account/orders");
+  revalidateTag("catalogue", { expire: 0 });
 
   redirect(`/account/orders/${placed.order_number}?placed=1`);
 }

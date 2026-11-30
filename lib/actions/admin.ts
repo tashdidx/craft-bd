@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -124,6 +124,7 @@ function revalidateOrder(orderNumber: string) {
   revalidatePath(`/account/orders/${orderNumber}`);
   revalidatePath("/products");
   revalidatePath("/");
+  revalidateTag("catalogue", { expire: 0 });
 }
 
 function revalidateCustomOrder(requestCode: string) {
@@ -143,6 +144,7 @@ function revalidateReview(productSlug: string | null) {
   revalidatePath("/products");
   revalidatePath("/");
   if (productSlug) revalidatePath(`/products/${productSlug}`);
+  revalidateTag("catalogue", { expire: 0 });
 }
 
 function revalidateProduct(slug: string) {
@@ -153,6 +155,7 @@ function revalidateProduct(slug: string) {
   revalidatePath(`/products/${slug}`);
   revalidatePath("/");
   revalidatePath("/gifts");
+  revalidateTag("catalogue", { expire: 0 });
 }
 
 function revalidateArtisan(slug: string) {

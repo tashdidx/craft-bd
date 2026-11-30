@@ -1,7 +1,7 @@
 "use server";
 
 import { randomInt } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireArtisan } from "@/lib/auth";
 import {
@@ -116,6 +116,7 @@ function revalidateArtisanOrder(orderNumber: string) {
   revalidatePath(`/account/orders/${orderNumber}`);
   revalidatePath("/products");
   revalidatePath("/");
+  revalidateTag("catalogue", { expire: 0 });
 }
 
 function revalidateArtisanCustomOrder(requestCode: string) {
@@ -134,6 +135,7 @@ function revalidateArtisanProduct(productId: string, slug: string) {
   revalidatePath(`/products/${slug}`);
   revalidatePath("/");
   revalidatePath("/gifts");
+  revalidateTag("catalogue", { expire: 0 });
 }
 
 async function studioHandlesOrder(
