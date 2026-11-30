@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/types/domain";
+import type { Artisan, Profile } from "@/types/domain";
 
 export interface CurrentUser {
   user: User;
@@ -78,6 +78,53 @@ export async function requireAdmin(nextPath = "/admin") {
   }
 
   return current;
+}
+
+export interface CurrentArtisan extends CurrentUser {
+  artisan: Artisan;
+}
+
+/**
+ * The studio record owned by the signed-in user. Access to the artisan
+ * workspace is ownership-based (`artisans.profile_id = auth.uid()`), not the
+ * display role on the profile.
+ */
+export const getCurrentArtisan = cache(
+  async (): Promise<CurrentArtisan | null> => {
+    const current = await getCurrentUser();
+    if (!current) return null;
+
+    const supabase = await createClient();
+    const { data: artisan, error } = await supabase
+      .from("artisans")
+      .select("*")
+      .eq("profile_id", current.user.id)
+      .maybeSingle();
+
+    if (error || !artisan) return null;
+
+    return { ...current, artisan };
+  },
+);
+
+/**
+ * Server-side guard for every artisan page and Server Action. Signed-out
+ * visitors are sent to sign in; signed-in users without a studio get a 404.
+ */
+export async function requireArtisan(nextPath = "/artisan") {
+  const current = await getCurrentUser();
+
+  if (!current) {
+    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  }
+
+  const artisan = await getCurrentArtisan();
+
+  if (!artisan) {
+    notFound();
+  }
+
+  return artisan;
 }
 
 export function displayNameFor(current: CurrentUser) {

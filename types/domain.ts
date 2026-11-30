@@ -306,6 +306,51 @@ export interface AdminActivityListItem {
   admin: AdminCustomer | null;
 }
 
+// -----------------------------------------------------------------------------
+// Artisan workspace projections
+// -----------------------------------------------------------------------------
+
+export interface ArtisanOrderListItem extends AdminOrderListItem {
+  ownItemCount: number;
+  shared: boolean;
+}
+
+export interface ArtisanOrderDetailData extends AdminOrderDetailData {
+  ownItemCount: number;
+  shared: boolean;
+}
+
+export interface ArtisanOverview {
+  counts: {
+    orders: {
+      total: number;
+      pending: number;
+      processing: number;
+      shipped: number;
+      delivered: number;
+      cancelled: number;
+      awaitingAction: number;
+    };
+    customOrders: {
+      submitted: number;
+      quoted: number;
+      active: number;
+      completed: number;
+      open: number;
+    };
+    products: {
+      published: number;
+      draft: number;
+      archived: number;
+      lowStock: number;
+    };
+  };
+  queues: {
+    orders: ArtisanOrderListItem[];
+    customOrders: AdminCustomOrderListItem[];
+  };
+}
+
 export interface AdminOverview {
   counts: {
     orders: {

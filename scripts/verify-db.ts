@@ -250,6 +250,19 @@ async function main() {
   assert(orderRpcCheck.present, "the atomic place_order RPC must exist");
   console.log("  ✓ the atomic place_order RPC exists");
 
+  const artisanHelpersCheck = await scalar<{ present: number }>(`
+    select count(*)::int as present
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in ('artisan_handles_order', 'artisan_serves_customer')
+  `);
+  assert(
+    artisanHelpersCheck.present === 2,
+    "the artisan order access helpers must exist",
+  );
+  console.log("  ✓ the artisan order access helpers exist");
+
   // Exercise the checkout transaction offline with the seeded customer's cart.
   const testCustomer = "33333333-3333-4333-8333-333333333304";
   const testProduct = "b1000000-0000-4000-8000-000000000013";
@@ -348,8 +361,14 @@ async function main() {
   console.log("  ✓ place_order writes snapshots, decrements stock, and clears the cart");
 
   // Cancelling must return the ordered units exactly once, and the cancelled
-  // state must be terminal so a second restore is impossible.
+  // state must be terminal so a second restore is impossible. The offline
+  // harness has no admin JWT, so run these direct updates without an actor;
+  // the artisan guard treats that as a trusted back-office write.
   await db.exec(`
+    create or replace function auth.uid()
+    returns uuid language sql stable
+    as $$ select null::uuid $$;
+
     update public.orders
     set status = 'cancelled'
     where id = '${placed.order_id}';
@@ -384,6 +403,12 @@ async function main() {
     "a cancelled order must be terminal",
   );
   console.log("  ✓ cancellation restocks once and is terminal");
+
+  await db.exec(`
+    create or replace function auth.uid()
+    returns uuid language sql stable
+    as $$ select '${testCustomer}'::uuid $$;
+  `);
 
   async function expectPlaceOrderError(orderNumber: string, marker: string) {
     let caught: unknown = null;

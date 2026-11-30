@@ -8,7 +8,9 @@ function isProtectedPath(pathname: string) {
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
     pathname === "/admin" ||
-    pathname.startsWith("/admin/")
+    pathname.startsWith("/admin/") ||
+    pathname === "/artisan" ||
+    pathname.startsWith("/artisan/")
   );
 }
 

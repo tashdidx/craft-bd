@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth";
-import { displayNameFor, getCurrentUser, isAdminUser } from "@/lib/auth";
+import { displayNameFor, getCurrentArtisan, getCurrentUser, isAdminUser } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/constants";
 
 export async function AccountMenu() {
@@ -34,6 +34,7 @@ export async function AccountMenu() {
   const initial = name.charAt(0).toUpperCase();
   const role = current.profile?.role ?? "customer";
   const admin = isAdminUser(current.user);
+  const artisan = await getCurrentArtisan();
 
   return (
     <details className="group relative">
@@ -74,6 +75,16 @@ export async function AccountMenu() {
           <UserRound aria-hidden="true" className="size-4" strokeWidth={1.7} />
           Your account
         </Link>
+
+        {artisan ? (
+          <Link
+            href="/artisan"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-secondary"
+          >
+            <Scissors aria-hidden="true" className="size-4" strokeWidth={1.7} />
+            Artisan workspace
+          </Link>
+        ) : null}
 
         {admin ? (
           <Link

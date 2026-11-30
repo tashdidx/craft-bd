@@ -19,7 +19,7 @@ import { ProfileForm } from "@/components/account/profile-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth";
-import { displayNameFor, requireUser } from "@/lib/auth";
+import { displayNameFor, getCurrentArtisan, requireUser } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/constants";
 import { getCartCount } from "@/lib/data/cart";
 import { getCustomOrderCount } from "@/lib/data/custom-orders";
@@ -55,6 +55,7 @@ async function AccountContent() {
       getCartCount(),
       getCustomOrderCount(),
     ]);
+  const artisan = await getCurrentArtisan();
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
@@ -71,7 +72,17 @@ async function AccountContent() {
             craft stories remain open to everyone.
           </p>
         </div>
-        <Badge variant="secondary">{ROLE_LABELS[role]}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary">{ROLE_LABELS[role]}</Badge>
+          {artisan ? (
+            <Button asChild size="sm">
+              <Link href="/artisan">
+                <Scissors aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                Artisan workspace
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
