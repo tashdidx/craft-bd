@@ -35,6 +35,7 @@ export async function AccountMenu() {
   const role = current.profile?.role ?? "customer";
   const admin = isAdminUser(current.user);
   const artisan = await getCurrentArtisan();
+  const customer = role === "customer";
 
   return (
     <details className="group relative">
@@ -100,37 +101,41 @@ export async function AccountMenu() {
           </Link>
         ) : null}
 
-        <Link
-          href="/account/orders"
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        >
-          <Package aria-hidden="true" className="size-4" strokeWidth={1.7} />
-          Orders
-        </Link>
+        {customer ? (
+          <>
+            <Link
+              href="/account/orders"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <Package aria-hidden="true" className="size-4" strokeWidth={1.7} />
+              Orders
+            </Link>
 
-        <Link
-          href="/custom-orders"
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        >
-          <Scissors aria-hidden="true" className="size-4" strokeWidth={1.7} />
-          Custom orders
-        </Link>
+            <Link
+              href="/custom-orders"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <Scissors aria-hidden="true" className="size-4" strokeWidth={1.7} />
+              Custom orders
+            </Link>
 
-        <Link
-          href="/account/wishlist"
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        >
-          <Heart aria-hidden="true" className="size-4" strokeWidth={1.7} />
-          Wishlist
-        </Link>
+            <Link
+              href="/account/wishlist"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <Heart aria-hidden="true" className="size-4" strokeWidth={1.7} />
+              Wishlist
+            </Link>
 
-        <Link
-          href="/cart"
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        >
-          <ShoppingBag aria-hidden="true" className="size-4" strokeWidth={1.7} />
-          Cart
-        </Link>
+            <Link
+              href="/cart"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <ShoppingBag aria-hidden="true" className="size-4" strokeWidth={1.7} />
+              Cart
+            </Link>
+          </>
+        ) : null}
 
         <form action={signOutAction}>
           <button

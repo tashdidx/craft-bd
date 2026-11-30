@@ -47,14 +47,16 @@ async function AccountContent() {
   const name = displayNameFor(current);
   const firstName = name.split(/\s+/)[0] ?? name;
   const role = profile?.role ?? "customer";
+  const customer = role === "customer";
   const memberSince = profile?.created_at ?? user.created_at;
-  const [orderCount, wishlistCount, cartCount, customOrderCount] =
-    await Promise.all([
-      getOrderCount(),
-      getWishlistCount(),
-      getCartCount(),
-      getCustomOrderCount(),
-    ]);
+  const [orderCount, wishlistCount, cartCount, customOrderCount] = customer
+    ? await Promise.all([
+        getOrderCount(),
+        getWishlistCount(),
+        getCartCount(),
+        getCustomOrderCount(),
+      ])
+    : [0, 0, 0, 0];
   const artisan = await getCurrentArtisan();
 
   return (
@@ -180,35 +182,37 @@ async function AccountContent() {
             </dl>
           </section>
 
-          <section className="rounded-3xl border border-border bg-card p-6">
-            <h2 className="text-xl leading-tight">Your craft shelf</h2>
-            <ul className="mt-4 space-y-2">
-              <AccountLink
-                href="/account/orders"
-                label="Orders"
-                count={orderCount}
-                icon={Package}
-              />
-              <AccountLink
-                href="/custom-orders"
-                label="Custom orders"
-                count={customOrderCount}
-                icon={Scissors}
-              />
-              <AccountLink
-                href="/account/wishlist"
-                label="Wishlist"
-                count={wishlistCount}
-                icon={Heart}
-              />
-              <AccountLink
-                href="/cart"
-                label="Cart"
-                count={cartCount}
-                icon={ShoppingBag}
-              />
-            </ul>
-          </section>
+          {customer ? (
+            <section className="rounded-3xl border border-border bg-card p-6">
+              <h2 className="text-xl leading-tight">Your craft shelf</h2>
+              <ul className="mt-4 space-y-2">
+                <AccountLink
+                  href="/account/orders"
+                  label="Orders"
+                  count={orderCount}
+                  icon={Package}
+                />
+                <AccountLink
+                  href="/custom-orders"
+                  label="Custom orders"
+                  count={customOrderCount}
+                  icon={Scissors}
+                />
+                <AccountLink
+                  href="/account/wishlist"
+                  label="Wishlist"
+                  count={wishlistCount}
+                  icon={Heart}
+                />
+                <AccountLink
+                  href="/cart"
+                  label="Cart"
+                  count={cartCount}
+                  icon={ShoppingBag}
+                />
+              </ul>
+            </section>
+          ) : null}
 
           <section className="rounded-3xl border border-border bg-card p-6">
             <h2 className="text-xl leading-tight">Session</h2>
