@@ -24,13 +24,16 @@ import {
   CustomOrderStatusBadge,
   CustomOrderTimeline,
 } from "@/components/custom-orders/custom-order-status";
+import { CustomOrderDeliveryAddress } from "@/components/custom-orders/custom-order-delivery";
 import { QuoteResponseForm } from "@/components/custom-orders/quote-response-form";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
+import { customOrderTotalBdt } from "@/lib/commerce";
 import { DIVISION_LABELS } from "@/lib/constants";
 import { getCustomOrderByCode } from "@/lib/data/custom-orders";
 import { formatBdt, formatDate } from "@/lib/format";
+import type { ShippingAddressSnapshot } from "@/types/domain";
 
 export const metadata: Metadata = {
   title: "Custom order",
@@ -76,6 +79,14 @@ async function CustomOrderContent({
         : order.budget_min_bdt !== null
           ? `From ${formatBdt(order.budget_min_bdt)}`
           : "Open";
+  const address = order.shipping_address as unknown as
+    | ShippingAddressSnapshot
+    | null;
+  const deliveryCharge = Number(order.delivery_charge_bdt);
+  const estimateTotal = customOrderTotalBdt(
+    order.price_estimate_bdt,
+    deliveryCharge,
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
@@ -205,6 +216,7 @@ async function CustomOrderContent({
           <QuotePanel
             status={order.status}
             priceEstimate={order.price_estimate_bdt}
+            deliveryCharge={deliveryCharge}
             estimatedDays={order.estimated_days}
             artisanNote={order.artisan_note}
             customerNote={order.customer_response_note}
@@ -307,10 +319,26 @@ async function CustomOrderContent({
                 <dd className="text-right font-medium">{budget}</dd>
               </div>
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-muted-foreground">Estimate</dt>
+                <dt className="text-muted-foreground">Piece price</dt>
                 <dd className="text-right font-medium">
                   {order.price_estimate_bdt !== null
                     ? formatBdt(order.price_estimate_bdt)
+                    : "Not sent yet"}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-4">
+                <dt className="text-muted-foreground">Delivery</dt>
+                <dd className="text-right font-medium">
+                  {order.price_estimate_bdt !== null
+                    ? formatBdt(deliveryCharge)
+                    : "Not sent yet"}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-4 border-t border-border pt-3">
+                <dt className="font-medium">Total</dt>
+                <dd className="text-right font-semibold">
+                  {order.price_estimate_bdt !== null
+                    ? formatBdt(estimateTotal)
                     : "Not sent yet"}
                 </dd>
               </div>
@@ -334,6 +362,8 @@ async function CustomOrderContent({
               </div>
             </dl>
           </section>
+
+          <CustomOrderDeliveryAddress address={address} />
 
           {order.reference_image_url ? (
             <section className="rounded-3xl border border-border bg-card p-6">
@@ -374,8 +404,9 @@ async function CustomOrderContent({
               Estimates are not orders.
             </h2>
             <p className="mt-2 text-sm leading-6 text-accent-foreground/70">
-              No payment is collected for a custom order here. The studio
-              confirms the final amount directly once you approve an estimate.
+              No payment is collected on this site for a custom order. The
+              studio confirms the total, including delivery, once you approve an
+              estimate, and records payment before dispatch.
             </p>
             <Link
               href="/account/orders"
@@ -418,6 +449,7 @@ function Fact({
 function QuotePanel({
   status,
   priceEstimate,
+  deliveryCharge,
   estimatedDays,
   artisanNote,
   customerNote,
@@ -425,6 +457,7 @@ function QuotePanel({
 }: {
   status: string;
   priceEstimate: number | null;
+  deliveryCharge: number;
   estimatedDays: number | null;
   artisanNote: string | null;
   customerNote: string | null;
@@ -455,10 +488,28 @@ function QuotePanel({
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-amber-200 bg-card/80 p-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Price
+              Piece price
             </p>
             <p className="mt-1 text-2xl font-semibold text-amber-950">
               {priceEstimate !== null ? formatBdt(priceEstimate) : "To confirm"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-amber-200 bg-card/80 p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Delivery charge
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-amber-950">
+              {formatBdt(deliveryCharge)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-amber-300 bg-card p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Total
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-amber-950">
+              {priceEstimate !== null
+                ? formatBdt(customOrderTotalBdt(priceEstimate, deliveryCharge))
+                : "To confirm"}
             </p>
           </div>
           <div className="rounded-2xl border border-amber-200 bg-card/80 p-4">
@@ -553,12 +604,14 @@ function QuotePanel({
           <h2 className="text-2xl leading-tight">Estimate accepted</h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             The studio is working to the approved estimate. Follow the timeline
-            below for production and dispatch updates.
+            below for production, quality check, payment, and dispatch updates.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Badge variant="secondary">
               {priceEstimate !== null
-                ? formatBdt(priceEstimate)
+                ? `Total ${formatBdt(
+                    customOrderTotalBdt(priceEstimate, deliveryCharge),
+                  )}`
                 : "Price confirmed"}
             </Badge>
             {estimatedDays !== null ? (

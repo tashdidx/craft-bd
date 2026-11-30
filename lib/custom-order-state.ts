@@ -10,6 +10,14 @@ export const CUSTOM_ORDER_FIELD_NAMES = [
   "budgetMax",
   "customNotes",
   "referenceImageUrl",
+  "recipientName",
+  "phone",
+  "addressLine1",
+  "addressLine2",
+  "city",
+  "district",
+  "division",
+  "postalCode",
 ] as const;
 
 export type CustomOrderFieldName = (typeof CUSTOM_ORDER_FIELD_NAMES)[number];

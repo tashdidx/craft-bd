@@ -48,7 +48,8 @@ export const removeCartItemSchema = z.object({
 const optionalLine = (max: number, message: string) =>
   z.string().trim().max(max, message).optional().default("");
 
-export const checkoutSchema = z.object({
+/** Delivery address fields shared by checkout and custom-order requests. */
+export const shippingAddressSchema = z.object({
   recipientName: z
     .string()
     .trim()
@@ -90,6 +91,9 @@ export const checkoutSchema = z.object({
     .regex(/^[0-9]*$/, "Use digits only.")
     .optional()
     .default(""),
+});
+
+export const checkoutSchema = shippingAddressSchema.extend({
   giftMessage: z
     .string()
     .trim()

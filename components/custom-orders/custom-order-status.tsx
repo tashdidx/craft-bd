@@ -11,6 +11,7 @@ export function customOrderStatusVariant(status: CustomOrderStatus) {
   switch (status) {
     case "completed":
     case "approved":
+    case "payment_received":
       return "success" as const;
     case "in_production":
     case "quality_check":

@@ -9,6 +9,7 @@ import {
   Palette,
   Ruler,
   Scissors,
+  Truck,
   Wallet,
 } from "lucide-react";
 import { SubmitButton } from "@/components/commerce/submit-button";
@@ -17,7 +18,8 @@ import {
   type CustomOrderFieldName,
 } from "@/lib/custom-order-state";
 import { createCustomOrderAction } from "@/lib/actions/custom-orders";
-import type { ArtisanDirectoryEntry } from "@/types/domain";
+import { DIVISIONS } from "@/lib/constants";
+import type { ArtisanDirectoryEntry, CheckoutDefaults } from "@/types/domain";
 
 const INPUT_CLASS =
   "mt-1.5 block h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
@@ -28,6 +30,7 @@ const TEXTAREA_CLASS =
 interface CustomOrderFormProps {
   artisans: ArtisanDirectoryEntry[];
   selectedSlug?: string;
+  deliveryDefaults: CheckoutDefaults;
 }
 
 function FieldError({
@@ -57,6 +60,7 @@ function describedBy(
 export function CustomOrderForm({
   artisans,
   selectedSlug,
+  deliveryDefaults,
 }: CustomOrderFormProps) {
   const [state, formAction] = useActionState(
     createCustomOrderAction,
@@ -339,6 +343,160 @@ export function CustomOrderForm({
             </label>
           </div>
         </section>
+
+        <section className="rounded-3xl border border-border bg-card p-6">
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
+              <Truck aria-hidden="true" className="size-5" strokeWidth={1.6} />
+            </span>
+            <div>
+              <h2 className="text-2xl leading-tight">Delivery address</h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                The finished piece is sent to whoever receives it. The studio
+                includes delivery in the estimate.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="font-medium">Recipient name</span>
+              <input
+                type="text"
+                name="recipientName"
+                required
+                autoComplete="name"
+                defaultValue={
+                  values?.recipientName ?? deliveryDefaults.recipientName
+                }
+                aria-invalid={Boolean(state.errors?.recipientName)}
+                aria-describedby={describedBy("recipientName", state.errors)}
+                className={INPUT_CLASS}
+              />
+              <FieldError name="recipientName" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm">
+              <span className="font-medium">Phone</span>
+              <input
+                type="tel"
+                name="phone"
+                required
+                autoComplete="tel"
+                placeholder="+8801XXXXXXXXX"
+                defaultValue={values?.phone ?? deliveryDefaults.phone}
+                aria-invalid={Boolean(state.errors?.phone)}
+                aria-describedby={describedBy("phone", state.errors)}
+                className={INPUT_CLASS}
+              />
+              <FieldError name="phone" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm sm:col-span-2">
+              <span className="font-medium">Street address</span>
+              <input
+                type="text"
+                name="addressLine1"
+                required
+                autoComplete="address-line1"
+                defaultValue={
+                  values?.addressLine1 ?? deliveryDefaults.addressLine1
+                }
+                aria-invalid={Boolean(state.errors?.addressLine1)}
+                aria-describedby={describedBy("addressLine1", state.errors)}
+                className={INPUT_CLASS}
+              />
+              <FieldError name="addressLine1" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm sm:col-span-2">
+              <span className="font-medium">
+                Apartment, floor, or landmark{" "}
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </span>
+              <input
+                type="text"
+                name="addressLine2"
+                autoComplete="address-line2"
+                defaultValue={
+                  values?.addressLine2 ?? deliveryDefaults.addressLine2
+                }
+                className={INPUT_CLASS}
+              />
+              <FieldError name="addressLine2" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm">
+              <span className="font-medium">City or town</span>
+              <input
+                type="text"
+                name="city"
+                required
+                autoComplete="address-level2"
+                defaultValue={values?.city ?? deliveryDefaults.city}
+                aria-invalid={Boolean(state.errors?.city)}
+                aria-describedby={describedBy("city", state.errors)}
+                className={INPUT_CLASS}
+              />
+              <FieldError name="city" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm">
+              <span className="font-medium">District</span>
+              <input
+                type="text"
+                name="district"
+                required
+                defaultValue={values?.district ?? deliveryDefaults.district}
+                aria-invalid={Boolean(state.errors?.district)}
+                aria-describedby={describedBy("district", state.errors)}
+                className={INPUT_CLASS}
+              />
+              <FieldError name="district" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm">
+              <span className="font-medium">Division</span>
+              <select
+                name="division"
+                required
+                defaultValue={values?.division ?? deliveryDefaults.division}
+                aria-invalid={Boolean(state.errors?.division)}
+                aria-describedby={describedBy("division", state.errors)}
+                className={INPUT_CLASS}
+              >
+                {DIVISIONS.map((division) => (
+                  <option key={division.value} value={division.value}>
+                    {division.label}
+                  </option>
+                ))}
+              </select>
+              <FieldError name="division" errors={state.errors} />
+            </label>
+
+            <label className="block text-sm">
+              <span className="font-medium">
+                Postal code{" "}
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </span>
+              <input
+                type="text"
+                name="postalCode"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                defaultValue={values?.postalCode ?? deliveryDefaults.postalCode}
+                aria-invalid={Boolean(state.errors?.postalCode)}
+                aria-describedby={describedBy("postalCode", state.errors)}
+                className={INPUT_CLASS}
+              />
+              <FieldError name="postalCode" errors={state.errors} />
+            </label>
+          </div>
+        </section>
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -358,7 +516,7 @@ export function CustomOrderForm({
             <Step
               icon={CalendarClock}
               title="Approve and follow"
-              detail="Approve the quote, then track production, quality check, and dispatch."
+              detail="Approve the quote, then track production, quality check, payment, and dispatch."
             />
           </ol>
 
@@ -369,8 +527,9 @@ export function CustomOrderForm({
                 className="mt-0.5 size-4 shrink-0 text-primary"
                 strokeWidth={1.7}
               />
-              Every request keeps its brief and timeline in your account.
-              Estimates are not orders, and no payment is collected here.
+              Every request keeps its brief, delivery address, and timeline in
+              your account. Estimates are not orders, and no payment is
+              collected here.
             </p>
           </div>
 

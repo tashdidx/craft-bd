@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { shippingAddressSchema } from "@/lib/validation/commerce";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REQUEST_CODE_PATTERN = /^CUS-[0-9]{4}-[0-9]{4}$/;
@@ -18,8 +19,8 @@ const optionalBudget = z.preprocess(
     .optional(),
 );
 
-export const customOrderRequestSchema = z
-  .object({
+export const customOrderRequestSchema = shippingAddressSchema
+  .extend({
     artisanSlug: z
       .string()
       .trim()

@@ -15,6 +15,7 @@ import { CustomOrderStatusBadge } from "@/components/custom-orders/custom-order-
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
+import { customOrderTotalBdt } from "@/lib/commerce";
 import { getCustomOrders } from "@/lib/data/custom-orders";
 import { formatBdt, formatDate } from "@/lib/format";
 
@@ -90,6 +91,10 @@ async function CustomOrdersContent() {
                   : order.budget_min_bdt !== null
                     ? `From ${formatBdt(order.budget_min_bdt)}`
                     : "Budget open";
+            const total = customOrderTotalBdt(
+              order.price_estimate_bdt,
+              Number(order.delivery_charge_bdt),
+            );
 
             return (
               <li
@@ -136,12 +141,12 @@ async function CustomOrdersContent() {
                   <div className="text-right">
                     <p className="text-sm font-semibold">
                       {order.price_estimate_bdt !== null
-                        ? formatBdt(order.price_estimate_bdt)
+                        ? formatBdt(total)
                         : budget}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {order.price_estimate_bdt !== null
-                        ? "Studio estimate"
+                        ? "Estimate with delivery"
                         : "Your budget"}
                     </p>
                   </div>

@@ -510,6 +510,7 @@ export type Database = {
           custom_notes: string | null
           customer_id: string
           customer_response_note: string | null
+          delivery_charge_bdt: number
           design_description: string
           estimated_days: number | null
           id: string
@@ -520,6 +521,7 @@ export type Database = {
           reference_image_url: string | null
           request_code: string
           responded_at: string | null
+          shipping_address: Json | null
           size: string | null
           status: Database["public"]["Enums"]["custom_order_status"]
           updated_at: string
@@ -535,6 +537,7 @@ export type Database = {
           custom_notes?: string | null
           customer_id: string
           customer_response_note?: string | null
+          delivery_charge_bdt?: number
           design_description: string
           estimated_days?: number | null
           id?: string
@@ -545,6 +548,7 @@ export type Database = {
           reference_image_url?: string | null
           request_code: string
           responded_at?: string | null
+          shipping_address?: Json | null
           size?: string | null
           status?: Database["public"]["Enums"]["custom_order_status"]
           updated_at?: string
@@ -560,6 +564,7 @@ export type Database = {
           custom_notes?: string | null
           customer_id?: string
           customer_response_note?: string | null
+          delivery_charge_bdt?: number
           design_description?: string
           estimated_days?: number | null
           id?: string
@@ -570,6 +575,7 @@ export type Database = {
           reference_image_url?: string | null
           request_code?: string
           responded_at?: string | null
+          shipping_address?: Json | null
           size?: string | null
           status?: Database["public"]["Enums"]["custom_order_status"]
           updated_at?: string
@@ -1027,6 +1033,7 @@ export type Database = {
         | "declined"
         | "in_production"
         | "quality_check"
+        | "payment_received"
         | "dispatched"
         | "completed"
         | "cancelled"
@@ -1193,6 +1200,7 @@ export const Constants = {
         "declined",
         "in_production",
         "quality_check",
+        "payment_received",
         "dispatched",
         "completed",
         "cancelled",

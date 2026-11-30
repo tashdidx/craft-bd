@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
 import { getApprovedArtisanOptions } from "@/lib/data/artisans";
+import { getDefaultAddress } from "@/lib/data/orders";
 
 export const metadata: Metadata = {
   title: "Start a custom order",
@@ -30,9 +31,13 @@ export default function NewCustomOrderPage(props: NewCustomOrderPageProps) {
 async function NewCustomOrderContent({
   searchParams,
 }: NewCustomOrderPageProps) {
-  await requireUser("/custom-orders/new");
+  const current = await requireUser("/custom-orders/new");
   const search = await searchParams;
   const artisans = await getApprovedArtisanOptions();
+  const deliveryDefaults = await getDefaultAddress(current.user.id, {
+    name: current.profile?.full_name?.trim() ?? "",
+    phone: current.profile?.phone?.trim() ?? "",
+  });
   const requested = Array.isArray(search.artisan)
     ? search.artisan[0]
     : search.artisan;
@@ -80,7 +85,11 @@ async function NewCustomOrderContent({
         </div>
       ) : (
         <div className="mt-8">
-          <CustomOrderForm artisans={artisans} selectedSlug={selected} />
+          <CustomOrderForm
+            artisans={artisans}
+            selectedSlug={selected}
+            deliveryDefaults={deliveryDefaults}
+          />
         </div>
       )}
     </div>

@@ -22,8 +22,10 @@ import { AdminNotice } from "@/components/admin/admin-notice";
 import { AdminPageSkeleton } from "@/components/admin/admin-page-skeleton";
 import { SubmitButton } from "@/components/commerce/submit-button";
 import { CustomOrderStatusBadge } from "@/components/custom-orders/custom-order-status";
+import { CustomOrderDeliveryAddress } from "@/components/custom-orders/custom-order-delivery";
 import { requireArtisan } from "@/lib/auth";
 import { CUSTOM_ORDER_NEXT_STATUSES } from "@/lib/admin";
+import { customOrderTotalBdt } from "@/lib/commerce";
 import { CUSTOM_ORDER_STATUS_LABELS } from "@/lib/constants";
 import {
   sendArtisanQuoteAction,
@@ -31,6 +33,7 @@ import {
 } from "@/lib/actions/artisan";
 import { getArtisanCustomOrderByCode } from "@/lib/data/artisan";
 import { formatBdt, formatDate } from "@/lib/format";
+import type { ShippingAddressSnapshot } from "@/types/domain";
 
 export const metadata: Metadata = {
   title: "Custom order",
@@ -90,6 +93,14 @@ async function ArtisanCustomOrderDetailContent({
         : order.budget_min_bdt !== null
           ? `From ${formatBdt(order.budget_min_bdt)}`
           : "Open";
+  const address = order.shipping_address as unknown as
+    | ShippingAddressSnapshot
+    | null;
+  const deliveryCharge = Number(order.delivery_charge_bdt);
+  const estimateTotal = customOrderTotalBdt(
+    order.price_estimate_bdt,
+    deliveryCharge,
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-12">
@@ -200,7 +211,7 @@ async function ArtisanCustomOrderDetailContent({
               <div>
                 <h2 className="text-2xl leading-tight">Your estimate</h2>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  The customer approves or declines this price in their account.
+                  The customer approves or declines this total in their account.
                 </p>
               </div>
             </div>
@@ -209,10 +220,26 @@ async function ArtisanCustomOrderDetailContent({
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border bg-secondary/30 p-4">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    Price
+                    Piece price
                   </p>
                   <p className="mt-1 text-2xl font-semibold">
                     {formatBdt(order.price_estimate_bdt)}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-border bg-secondary/30 p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    Delivery charge
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold">
+                    {formatBdt(deliveryCharge)}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    Total
+                  </p>
+                  <p className="mt-1 text-2xl font-semibold">
+                    {formatBdt(estimateTotal)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border bg-secondary/30 p-4">
@@ -277,9 +304,9 @@ async function ArtisanCustomOrderDetailContent({
                     value={order.request_code}
                   />
                   <input type="hidden" name="returnTo" value={returnTo} />
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-3">
                     <label className="block text-sm">
-                      <span className="font-medium">Price (BDT)</span>
+                      <span className="font-medium">Piece price (BDT)</span>
                       <input
                         type="number"
                         name="priceEstimateBdt"
@@ -288,6 +315,19 @@ async function ArtisanCustomOrderDetailContent({
                         step="1"
                         defaultValue={order.price_estimate_bdt ?? ""}
                         placeholder="22000"
+                        className={INPUT_CLASS}
+                      />
+                    </label>
+                    <label className="block text-sm">
+                      <span className="font-medium">Delivery (BDT)</span>
+                      <input
+                        type="number"
+                        name="deliveryChargeBdt"
+                        required
+                        min={0}
+                        step="1"
+                        defaultValue={deliveryCharge}
+                        placeholder="350"
                         className={INPUT_CLASS}
                       />
                     </label>
@@ -421,6 +461,8 @@ async function ArtisanCustomOrderDetailContent({
               ) : null}
             </div>
           </section>
+
+          <CustomOrderDeliveryAddress address={address} />
 
           <section className="rounded-3xl border border-border bg-card p-5">
             <h2 className="text-xl leading-tight">Request facts</h2>

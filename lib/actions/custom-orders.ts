@@ -10,6 +10,7 @@ import {
   type QuoteResponseState,
 } from "@/lib/custom-order-state";
 import { createClient } from "@/lib/supabase/server";
+import type { BdDivision } from "@/lib/supabase/enums";
 import {
   customOrderRequestSchema,
   quoteResponseSchema,
@@ -153,6 +154,16 @@ export async function createCustomOrderAction(
         custom_notes: parsed.data.customNotes || null,
         budget_min_bdt: parsed.data.budgetMin ?? null,
         budget_max_bdt: parsed.data.budgetMax ?? null,
+        shipping_address: {
+          recipient_name: parsed.data.recipientName,
+          phone: parsed.data.phone,
+          address_line1: parsed.data.addressLine1,
+          address_line2: parsed.data.addressLine2 || null,
+          city: parsed.data.city,
+          district: parsed.data.district,
+          division: parsed.data.division as BdDivision,
+          postal_code: parsed.data.postalCode || null,
+        },
         status: "submitted",
       })
       .select("id, request_code")

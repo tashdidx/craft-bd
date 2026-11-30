@@ -289,6 +289,7 @@ export async function sendArtisanQuoteAction(
     requestId: formData.get("requestId"),
     requestCode: formData.get("requestCode"),
     priceEstimateBdt: formData.get("priceEstimateBdt"),
+    deliveryChargeBdt: formData.get("deliveryChargeBdt"),
     estimatedDays: formData.get("estimatedDays"),
     note: formData.get("note") ?? "",
     returnTo: formData.get("returnTo") ?? "",
@@ -318,6 +319,7 @@ export async function sendArtisanQuoteAction(
     .update({
       status: "quoted",
       price_estimate_bdt: parsed.data.priceEstimateBdt,
+      delivery_charge_bdt: parsed.data.deliveryChargeBdt,
       estimated_days: parsed.data.estimatedDays,
       artisan_note: parsed.data.note || null,
     })
@@ -332,9 +334,13 @@ export async function sendArtisanQuoteAction(
     return fail("This request changed in another session. Refresh and try again.");
   }
 
-  const eventNote = `Estimate: ${formatBdt(parsed.data.priceEstimateBdt)} · ${
-    parsed.data.estimatedDays
-  } days.${parsed.data.note ? ` ${parsed.data.note}` : ""}`;
+  const eventNote = `Estimate: ${formatBdt(parsed.data.priceEstimateBdt)} + ${formatBdt(
+    parsed.data.deliveryChargeBdt,
+  )} delivery = ${formatBdt(
+    parsed.data.priceEstimateBdt + parsed.data.deliveryChargeBdt,
+  )} · ${parsed.data.estimatedDays} days.${
+    parsed.data.note ? ` ${parsed.data.note}` : ""
+  }`;
 
   const { error: eventError } = await supabase
     .from("custom_order_events")

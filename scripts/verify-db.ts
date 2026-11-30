@@ -215,6 +215,45 @@ async function main() {
   );
   console.log("  ✓ published products have stock and publish dates");
 
+  const paymentStepCheck = await scalar<{ present: boolean }>(`
+    select exists (
+      select 1
+      from pg_enum e
+      join pg_type t on t.oid = e.enumtypid
+      join pg_namespace n on n.oid = t.typnamespace
+      where n.nspname = 'public'
+        and t.typname = 'custom_order_status'
+        and e.enumlabel = 'payment_received'
+    ) as present
+  `);
+  assert(
+    paymentStepCheck.present,
+    "custom orders need a payment_received status",
+  );
+  console.log("  ✓ payment_received is part of the custom-order flow");
+
+  const deliveryCheck = await scalar<{ orders: number }>(`
+    select count(*)::int as orders
+    from public.custom_orders
+    where delivery_charge_bdt >= 0
+      and shipping_address ->> 'recipient_name' is not null
+  `);
+  assert(
+    deliveryCheck.orders === expected.custom_orders,
+    "every custom order needs a delivery address and a non-negative delivery charge",
+  );
+
+  const quoteTotalCheck = await scalar<{ total: number }>(`
+    select (price_estimate_bdt + delivery_charge_bdt)::int as total
+    from public.custom_orders
+    where request_code = 'CUS-2026-0001'
+  `);
+  assert(
+    quoteTotalCheck.total === 22_350,
+    "custom-order totals must add the delivery charge to the piece price",
+  );
+  console.log("  ✓ custom orders store delivery addresses and charged totals");
+
   const reviewCheck = await scalar<{ invalid: number }>(`
     select count(*)::int as invalid
     from public.reviews r

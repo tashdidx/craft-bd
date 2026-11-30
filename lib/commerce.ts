@@ -103,6 +103,13 @@ export function calculateCartTotals(items: CartTotalsInput[]): CartTotals {
   };
 }
 
+export function customOrderTotalBdt(
+  priceEstimateBdt: number | null,
+  deliveryChargeBdt: number,
+) {
+  return (priceEstimateBdt ?? 0) + deliveryChargeBdt;
+}
+
 export function orderStatusIndex(status: OrderStatus) {
   return ORDER_STATUS_FLOW.indexOf(status);
 }

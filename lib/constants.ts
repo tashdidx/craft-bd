@@ -115,6 +115,7 @@ export const CUSTOM_ORDER_FLOW: ReadonlyArray<CustomOrderStatus> = [
   "approved",
   "in_production",
   "quality_check",
+  "payment_received",
   "dispatched",
   "completed",
 ];
@@ -126,6 +127,7 @@ export const CUSTOM_ORDER_STATUS_LABELS: Record<CustomOrderStatus, string> = {
   declined: "Estimate declined",
   in_production: "In production",
   quality_check: "Quality check",
+  payment_received: "Payment received",
   dispatched: "Dispatched",
   completed: "Completed",
   cancelled: "Cancelled",

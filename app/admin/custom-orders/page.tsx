@@ -15,6 +15,7 @@ import {
   searchParam,
 } from "@/lib/admin";
 import { CUSTOM_ORDER_STATUS_LABELS } from "@/lib/constants";
+import { customOrderTotalBdt } from "@/lib/commerce";
 import { getAdminCustomOrders } from "@/lib/data/admin";
 import { formatBdt, formatDate } from "@/lib/format";
 
@@ -129,6 +130,10 @@ async function AdminCustomOrdersContent({
                       : order.budget_min_bdt !== null
                         ? `From ${formatBdt(order.budget_min_bdt)}`
                         : "Open budget";
+                const total = customOrderTotalBdt(
+                  order.price_estimate_bdt,
+                  Number(order.delivery_charge_bdt),
+                );
 
                 return (
                   <tr key={order.id} className="align-top hover:bg-secondary/20">
@@ -171,12 +176,12 @@ async function AdminCustomOrdersContent({
                     <td className="px-4 py-4">
                       <p className="font-medium">
                         {order.price_estimate_bdt !== null
-                          ? formatBdt(order.price_estimate_bdt)
+                          ? formatBdt(total)
                           : budget}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {order.price_estimate_bdt !== null
-                          ? "Estimate"
+                          ? "Total with delivery"
                           : "Customer budget"}
                       </p>
                     </td>

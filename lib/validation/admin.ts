@@ -49,6 +49,10 @@ export const adminQuoteSchema = z.object({
     .number({ message: "Enter the estimate in BDT." })
     .positive("The estimate must be greater than zero.")
     .max(99_999_999, "That estimate is too large."),
+  deliveryChargeBdt: z.coerce
+    .number({ message: "Enter the delivery charge in BDT." })
+    .min(0, "The delivery charge cannot be negative.")
+    .max(9_999_999, "That delivery charge is too large."),
   estimatedDays: z.coerce
     .number({ message: "Enter the lead time in days." })
     .int("Use a whole number of days.")
